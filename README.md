@@ -4,6 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>LiquidScan — Scanner de Produits Hors-Ligne</title>
+
+  <!-- Métadonnées PWA & icônes (GitHub Pages / Mobile / Tablette) -->
+  <meta name="theme-color" content="#070b14" />
+  <meta name="application-name" content="LiquidScan" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="LiquidScan" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link id="pwa-manifest-link" rel="manifest" href="data:application/manifest+json,{}" />
+  <link id="favicon-svg" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23070b14'/%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='url(%23g)' fill-opacity='0.22' stroke='rgba(255,255,255,0.45)' stroke-width='2'/%3E%3Cpath d='M16 23v-5a2 2 0 0 1 2-2h5M41 16h5a2 2 0 0 1 2 2v5M48 41v5a2 2 0 0 1-2 2h-5M23 48h-5a2 2 0 0 1-2-2v-5' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round'/%3E%3Cline x1='14' y1='32' x2='50' y2='32' stroke='%2338bdf8' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='42' fill='%23070b14'/%3E%3Crect x='10' y='10' width='160' height='160' rx='36' fill='url(%23g)' fill-opacity='0.25' stroke='rgba(255,255,255,0.5)' stroke-width='4'/%3E%3Cpath d='M44 64V48a6 6 0 0 1 6-6h16M114 42h16a6 6 0 0 1 6 6v16M136 116v16a6 6 0 0 1-6 6h-16M66 138H50a6 6 0 0 1-6-6v-16' fill='none' stroke='%23ffffff' stroke-width='9' stroke-linecap='round'/%3E%3Cline x1='36' y1='90' x2='144' y2='90' stroke='%2338bdf8' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E" />
+
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/@zxing/browser@latest/umd/index.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -86,26 +98,36 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      transition: max-width 0.35s var(--pill-ease), height 0.35s var(--pill-ease), border-radius 0.35s var(--pill-ease);
     }
 
-    @media (min-width: 768px) {
+    /* Mode Tablette (Portrait & Paysage) */
+    @media (min-width: 700px) {
       body {
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 16px;
+        padding: 18px;
       }
       .app-shell {
-        max-width: 480px;
-        height: min(92vh, 880px);
-        border-radius: 42px;
+        max-width: min(92vw, 760px);
+        height: min(94vh, 980px);
+        border-radius: 40px;
         border: 1.5px solid rgba(255, 255, 255, 0.28);
         box-shadow:
           0 30px 90px rgba(0, 0, 0, 0.65),
           inset 0 1px 0 rgba(255, 255, 255, 0.45);
-        background: rgba(15, 23, 42, 0.22);
+        background: rgba(15, 23, 42, 0.26);
         backdrop-filter: blur(22px);
         -webkit-backdrop-filter: blur(22px);
+      }
+    }
+
+    /* Mode Tablette Paysage : coque plus large et optimisée */
+    @media (min-width: 900px) and (orientation: landscape) {
+      .app-shell {
+        max-width: min(95vw, 980px);
+        height: min(92vh, 760px);
       }
     }
 
@@ -401,6 +423,22 @@
       transform: translateY(0);
     }
 
+    /* Sur tablette : tiroirs centrés en carte Liquid Glass */
+    @media (min-width: 700px) {
+      .product-sheet {
+        left: 50%;
+        right: auto;
+        bottom: 24px;
+        width: min(90%, 560px);
+        max-height: 82%;
+        border-radius: 34px;
+        transform: translate(-50%, 115%);
+      }
+      .product-sheet.open {
+        transform: translate(-50%, 0);
+      }
+    }
+
     /* Toast pill */
     .toast-pill {
       position: absolute;
@@ -465,15 +503,15 @@
 
       <!-- VIEW 1: SCANNER -->
       <section id="view-scanner" class="space-y-4">
-        <!-- Camera Simulation & Live Scanner Card -->
-        <div class="liquid-glass rounded-[32px] p-4 relative overflow-hidden">
-          <div id="viewfinder-box" class="relative w-full h-64 rounded-[24px] overflow-hidden bg-slate-950/75 border border-white/15 flex items-center justify-center">
-            <!-- Real Camera Stream -->
-            <video id="camera-video" playsinline muted autoplay></video>
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+          <!-- Camera Simulation & Live Scanner Card -->
+          <div class="liquid-glass rounded-[32px] p-4 relative overflow-hidden md:col-span-7">
+            <div id="viewfinder-box" class="relative w-full h-64 sm:h-72 md:h-80 rounded-[24px] overflow-hidden bg-slate-950/75 border border-white/15 flex items-center justify-center">
+              <!-- Real Camera Stream -->
+              <video id="camera-video" playsinline muted autoplay></video>
 
-            <!-- Subtle animated grid -->
-            <div id="viewfinder-grid" class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: linear-gradient(rgba(255,255,255,0.2) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.2) 1px, transparent 1px); background-size: 28px 28px;"></div>
-
+              <!-- Subtle animated grid -->
+              <div id="viewfinder-grid" class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: linear-gradient(rgba(255,255,255,0.2) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.2) 1px, transparent 1px); background-size: 28px 28px;"></div>
             <!-- Viewfinder Corners -->
             <div class="scanner-corner top-4 left-4 border-t-[3px] border-l-[3px] rounded-tl-xl pointer-events-none"></div>
             <div class="scanner-corner top-4 right-4 border-t-[3px] border-r-[3px] rounded-tr-xl pointer-events-none"></div>
@@ -493,63 +531,60 @@
             </div>
           </div>
 
-          <!-- Camera Control Pills -->
-          <div class="mt-3 flex items-center gap-2">
-            <button id="btn-toggle-camera" class="action-pill flex-1 py-2.5 text-xs">
-              <span id="camera-btn-icon">📷</span>
-              <span id="camera-btn-text">Activer la caméra</span>
-            </button>
-            <button id="btn-switch-camera" class="ghost-pill px-3.5 py-2.5 text-xs hidden" title="Changer de caméra">🔄</button>
-            <button id="btn-toggle-torch" class="ghost-pill px-3.5 py-2.5 text-xs hidden" title="Lampe torche">🔦</button>
-            <button id="btn-toggle-sound" class="ghost-pill px-3.5 py-2.5 text-xs" title="Son au scan">🔊</button>
-          </div>
-
-          <!-- Error / Permission Message -->
-          <div id="camera-error" class="hidden mt-3 rounded-2xl bg-rose-500/20 border border-rose-300/35 px-3.5 py-2.5 text-[11px] text-rose-100 leading-relaxed"></div>
-
-          <!-- Slide-to-Scan Pill (Test rapide / Simulation) -->
-          <div class="mt-3">
-            <div id="slide-scan" class="slide-pill-container">
-              <div id="slide-fill" class="slide-pill-fill"></div>
-              <span id="slide-label" class="slide-pill-label">Glisser pour un test rapide (simulation) →</span>
-              <div id="slide-knob" class="slide-pill-knob" aria-label="Glisser pour scanner">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M5 12h14"/>
-                  <path d="m12 5 7 7-7 7"/>
-                </svg>
+            <!-- Camera Control Pills -->
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+              <button id="btn-toggle-camera" type="button" class="action-pill py-2.5 px-4 text-xs flex-1 min-w-[170px]">
+                <span id="camera-btn-icon">📷</span>
+                <span id="camera-btn-text">Activer la caméra</span>
+              </button>
+              <div class="flex items-center gap-2">
+                <button id="btn-switch-camera" type="button" class="ghost-pill hidden px-3 py-2.5 text-xs" title="Changer de caméra">🔄</button>
+                <button id="btn-toggle-torch" type="button" class="ghost-pill hidden px-3 py-2.5 text-xs" title="Lampe torche">🔦</button>
+                <button id="btn-toggle-sound" type="button" class="ghost-pill px-3 py-2.5 text-xs" title="Son de scan">🔊</button>
               </div>
             </div>
-          </div>
-        </div>
 
-        <!-- Manual Barcode Input -->
-        <div class="liquid-glass rounded-[28px] p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-xs font-semibold uppercase tracking-wider text-white/75">Saisie directe code-barres</h2>
-            <span class="text-[11px] text-sky-300/90 font-medium">EAN-13</span>
-          </div>
-          <div class="flex items-center gap-2">
-            <input
-              id="barcode-input"
-              type="text"
-              inputmode="numeric"
-              placeholder="Ex: 3017620422003"
-              class="flex-1 bg-white/10 border border-white/25 rounded-full px-4 py-3 text-sm text-white placeholder-white/45 outline-none focus:border-sky-300/80 transition"
-            />
-            <button id="btn-search-barcode" class="action-pill px-5 py-3 text-sm shrink-0">
-              Chercher
-            </button>
-          </div>
-        </div>
+            <!-- Slide-to-Scan Liquid Pill -->
+            <div id="slide-scan" class="slide-pill-container mt-3">
+              <div id="slide-fill" class="slide-pill-fill"></div>
+              <div id="slide-knob" class="slide-pill-knob" aria-label="Glisser pour scanner">→</div>
+              <span id="slide-label" class="slide-pill-label">Glisser la pilule pour simuler un scan</span>
+            </div>
 
-        <!-- Quick Scan Samples -->
-        <div class="space-y-2.5">
-          <div class="flex items-center justify-between px-1">
-            <h2 class="text-xs font-semibold uppercase tracking-wider text-white/75">Scans rapides hors-ligne</h2>
-            <button id="btn-random-scan" class="ghost-pill text-[11px] px-3 py-1.5">Aléatoire</button>
+            <p id="camera-error" class="hidden mt-2.5 text-xs text-amber-200 bg-amber-500/15 border border-amber-300/30 rounded-2xl px-3.5 py-2"></p>
           </div>
-          <div id="quick-samples" class="flex gap-2.5 overflow-x-auto scroll-area pb-1">
-            <!-- Populated by JS -->
+
+          <div class="space-y-4 md:col-span-5">
+            <!-- Manual Barcode Input -->
+            <div class="liquid-glass rounded-[28px] p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="text-xs font-semibold uppercase tracking-wider text-white/75">Saisie directe code-barres</h2>
+                <span class="text-[11px] text-sky-300/90 font-medium">EAN-13</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <input
+                  id="barcode-input"
+                  type="text"
+                  inputmode="numeric"
+                  placeholder="Ex: 3017620422003"
+                  class="flex-1 min-w-0 bg-white/10 border border-white/25 rounded-full px-4 py-3 text-sm text-white placeholder-white/45 outline-none focus:border-sky-300/80 transition"
+                />
+                <button id="btn-search-barcode" class="action-pill px-5 py-3 text-sm shrink-0">
+                  Chercher
+                </button>
+              </div>
+            </div>
+
+            <!-- Quick Scan Samples -->
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between px-1">
+                <h2 class="text-xs font-semibold uppercase tracking-wider text-white/75">Scans rapides hors-ligne</h2>
+                <button id="btn-random-scan" class="ghost-pill text-[11px] px-3 py-1.5">Aléatoire</button>
+              </div>
+              <div id="quick-samples" class="flex md:grid md:grid-cols-2 gap-2.5 overflow-x-auto scroll-area pb-1">
+                <!-- Populated by JS -->
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -584,7 +619,7 @@
         </div>
 
         <!-- Catalog List -->
-        <div id="catalog-list" class="grid grid-cols-1 gap-3">
+        <div id="catalog-list" class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <!-- Populated by JS -->
         </div>
       </section>
@@ -608,7 +643,7 @@
     </main>
 
     <!-- Floating Bottom Navigation Pill -->
-    <nav class="absolute bottom-5 left-5 right-5 z-30">
+    <nav class="absolute bottom-5 left-5 right-5 md:left-1/2 md:right-auto md:-translate-x-1/2 md:w-[min(90%,520px)] z-30">
       <div id="nav-track" class="pill-track liquid-glass-dark p-1.5 shadow-2xl">
         <div id="nav-thumb" class="pill-thumb"></div>
         <button class="pill-btn active" data-view="scanner">
@@ -1520,31 +1555,37 @@
       else startCamera();
     });
 
-    btnSwitchCamera.addEventListener("click", async () => {
-      currentFacingMode = currentFacingMode === "environment" ? "user" : "environment";
-      stopCamera();
-      await startCamera();
-    });
+    if (btnSwitchCamera) {
+      btnSwitchCamera.addEventListener("click", async () => {
+        currentFacingMode = currentFacingMode === "environment" ? "user" : "environment";
+        stopCamera();
+        await startCamera();
+      });
+    }
 
-    btnToggleTorch.addEventListener("click", async () => {
-      if (!mediaStream) return;
-      const track = mediaStream.getVideoTracks()[0];
-      if (!track) return;
-      isTorchOn = !isTorchOn;
-      try {
-        await track.applyConstraints({ advanced: [{ torch: isTorchOn }] });
-        btnToggleTorch.textContent = isTorchOn ? "💡" : "🔦";
-        showToast(isTorchOn ? "Torche activée" : "Torche coupée", "🔦");
-      } catch (e) {
-        showToast("Torche non disponible", "⚠️");
-      }
-    });
+    if (btnToggleTorch) {
+      btnToggleTorch.addEventListener("click", async () => {
+        if (!mediaStream) return;
+        const track = mediaStream.getVideoTracks()[0];
+        if (!track) return;
+        isTorchOn = !isTorchOn;
+        try {
+          await track.applyConstraints({ advanced: [{ torch: isTorchOn }] });
+          btnToggleTorch.textContent = isTorchOn ? "💡" : "🔦";
+          showToast(isTorchOn ? "Torche activée" : "Torche coupée", "🔦");
+        } catch (e) {
+          showToast("Torche non disponible", "⚠️");
+        }
+      });
+    }
 
-    btnToggleSound.addEventListener("click", () => {
-      isSoundEnabled = !isSoundEnabled;
-      btnToggleSound.textContent = isSoundEnabled ? "🔊" : "🔇";
-      showToast(isSoundEnabled ? "Son de scan activé" : "Son de scan coupé", btnToggleSound.textContent);
-    });
+    if (btnToggleSound) {
+      btnToggleSound.addEventListener("click", () => {
+        isSoundEnabled = !isSoundEnabled;
+        btnToggleSound.textContent = isSoundEnabled ? "🔊" : "🔇";
+        showToast(isSoundEnabled ? "Son de scan activé" : "Son de scan coupé", btnToggleSound.textContent);
+      });
+    }
 
     // Simulated Scan Animation (Test rapide)
     function triggerScan(targetBarcode = null) {
@@ -1574,6 +1615,7 @@
       const knob = document.getElementById("slide-knob");
       const fill = document.getElementById("slide-fill");
       const label = document.getElementById("slide-label");
+      if (!container || !knob || !fill || !label) return;
 
       let dragging = false;
       let startX = 0;
@@ -1649,21 +1691,65 @@
     });
 
     // Resize sync for sliding thumbs
-    window.addEventListener("resize", () => {
+    function syncAllSlidingThumbs() {
       const navTrack = document.getElementById("nav-track");
       updateSlidingThumb(navTrack, document.getElementById("nav-thumb"), navTrack.querySelector(".pill-btn.active"));
       const catTrack = document.getElementById("category-track");
       updateSlidingThumb(catTrack, document.getElementById("category-thumb"), catTrack.querySelector(".pill-btn.active"));
       const detTrack = document.getElementById("detail-tabs-track");
       updateSlidingThumb(detTrack, document.getElementById("detail-tabs-thumb"), detTrack.querySelector(".pill-btn.active"));
+    }
+
+    window.addEventListener("resize", () => {
+      syncAllSlidingThumbs();
+    });
+
+    window.addEventListener("orientationchange", () => {
+      setTimeout(syncAllSlidingThumbs, 180);
     });
 
     // Initial Render
     window.addEventListener("load", () => {
+      // Génère un manifeste PWA + icône PNG en mémoire pour GitHub Pages et l'écran d'accueil
+      try {
+        const svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs><rect width="512" height="512" rx="120" fill="#070b14"/><rect x="28" y="28" width="456" height="456" rx="104" fill="url(#g)" fill-opacity="0.24" stroke="rgba(255,255,255,0.48)" stroke-width="10"/><path d="M124 182v-44a16 16 0 0 1 16-16h44M328 122h44a16 16 0 0 1 16 16v44M388 330v44a16 16 0 0 1-16 16h-44M184 390h-44a16 16 0 0 1-16-16v-44" fill="none" stroke="#ffffff" stroke-width="24" stroke-linecap="round"/><line x1="96" y1="256" x2="416" y2="256" stroke="#38bdf8" stroke-width="24" stroke-linecap="round"/></svg>`;
+        const canvas = document.createElement("canvas");
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext("2d");
+        const img = new Image();
+        img.onload = () => {
+          ctx.drawImage(img, 0, 0, 512, 512);
+          const pngUrl = canvas.toDataURL("image/png");
+
+          const appleIcon = document.getElementById("apple-touch-icon");
+          if (appleIcon) appleIcon.href = pngUrl;
+
+          const manifest = {
+            name: "LiquidScan",
+            short_name: "LiquidScan",
+            start_url: "./",
+            scope: "./",
+            display: "standalone",
+            background_color: "#070b14",
+            theme_color: "#070b14",
+            icons: [
+              { src: pngUrl, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+            ]
+          };
+          const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+          const manifestUrl = URL.createObjectURL(blob);
+          const manifestLink = document.getElementById("pwa-manifest-link");
+          if (manifestLink) manifestLink.href = manifestUrl;
+        };
+        img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgMarkup);
+      } catch (e) {}
+
       renderQuickSamples();
       renderCatalog();
       renderHistory();
       switchView("scanner");
+      setTimeout(syncAllSlidingThumbs, 80);
     });
   </script>
 </body>
